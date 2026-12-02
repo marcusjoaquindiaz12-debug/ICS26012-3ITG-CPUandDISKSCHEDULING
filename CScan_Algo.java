@@ -45,7 +45,7 @@ public class CScan_Algo {
      * @param goingUp  initial direction (true = toward higher cylinders)
      * @throws IllegalArgumentException if the input is invalid
      */
-    public static Result schedule(List<Integer> requests, int head, int diskSize, boolean goingUp) {
+    public static Result schedule(List<Integer> requests, int head, int diskSize, boolean goingRight) {
         validate(requests, head, diskSize);
 
         int last = diskSize - 1;
@@ -55,7 +55,7 @@ public class CScan_Algo {
         // "ahead" = requests the head meets first; "behind" = served after the jump.
         List<Integer> ahead = new ArrayList<>();
         List<Integer> behind = new ArrayList<>();
-        if (goingUp) {
+        if (goingRight) {
             for (int r : sorted) {
                 if (r >= head) ahead.add(r); else behind.add(r);
             }
@@ -76,8 +76,8 @@ public class CScan_Algo {
         }
 
         // Travel to the physical end, then jump to the other end.
-        int endCyl = goingUp ? last : 0;
-        int jumpCyl = goingUp ? 0 : last;
+        int endCyl = goingRight ? last : 0;
+        int jumpCyl = goingRight ? 0 : last;
         if (path.get(path.size() - 1) != endCyl) path.add(endCyl);
         if (!behind.isEmpty()) {
             path.add(jumpCyl);
@@ -159,11 +159,11 @@ public class CScan_Algo {
 
     private static boolean readDirection(Scanner input) {
         while (true) {
-            System.out.print("Enter direction (U = up, D = down): ");
+            System.out.print("Enter direction (R = right, L = left): ");
             String text = input.nextLine().trim().toUpperCase();
-            if (text.equals("U")) return true;
-            if (text.equals("D")) return false;
-            System.out.println("Invalid input: enter U or D.");
+            if (text.equals("R")) return true;
+            if (text.equals("L")) return false;
+            System.out.println("Invalid input: enter R or L.");
         }
     }
 
