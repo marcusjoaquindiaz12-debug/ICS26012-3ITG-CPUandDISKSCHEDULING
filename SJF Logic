@@ -2,6 +2,9 @@ package ALGO;
 
 import java.util.Scanner;
 
+//Shortest Job First (SJF)
+//Owner: Daniel Lewis V. Holganza
+
 public class SJF_Algo {
 
     public static void main(String[] args) {
