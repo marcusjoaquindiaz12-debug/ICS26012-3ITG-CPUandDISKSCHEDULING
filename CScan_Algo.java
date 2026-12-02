@@ -1,172 +1,174 @@
+// C-SCAN Disk Scheduling
+// Owner: Tuggay, Christian Ryly R.
+
 package ALGO;
 
 import java.util.*;
- //C-SCAN (Circular SCAN) disk scheduling.
- // Owner: Christian Ryly R. Tuggay
 
 public class CScan_Algo {
-
-    // Output of one C-SCAN run. 
-    public static class Result {
-        public final List<Integer> serviceOrder;  
-        public final List<Integer> path;          
-        public final List<Integer> stepMovements; 
-        public final int totalMovement;
-        public final double averageSeek;          
-
-        Result(List<Integer> serviceOrder, List<Integer> path,
-               List<Integer> stepMovements, int totalMovement, double averageSeek) {
-            this.serviceOrder = serviceOrder;
-            this.path = path;
-            this.stepMovements = stepMovements;
-            this.totalMovement = totalMovement;
-            this.averageSeek = averageSeek;
-        }
-    }
-
-
-    public static Result schedule(List<Integer> requests, int head, int diskSize, boolean goingRight) {
-        validate(requests, head, diskSize);
-
-        int last = diskSize - 1;
-        List<Integer> sorted = new ArrayList<>(requests);
-        Collections.sort(sorted);
-
-       
-        List<Integer> ahead = new ArrayList<>();
-        List<Integer> behind = new ArrayList<>();
-        if (goingRight) {
-            for (int r : sorted) {
-                if (r >= head) ahead.add(r); else behind.add(r);
-            }
-        } else {
-            for (int i = sorted.size() - 1; i >= 0; i--) {   // descending
-                int r = sorted.get(i);
-                if (r <= head) ahead.add(r); else behind.add(r);
-            }
-        }
-
-        List<Integer> order = new ArrayList<>();
-        List<Integer> path = new ArrayList<>();
-        path.add(head);
-
-        for (int r : ahead) {
-            order.add(r);
-            path.add(r);
-        }
-
-        // Travel to the physical end, then jump to the other end.
-        int endCyl = goingRight ? last : 0;
-        int jumpCyl = goingRight ? 0 : last;
-        if (path.get(path.size() - 1) != endCyl) path.add(endCyl);
-        if (!behind.isEmpty()) {
-            path.add(jumpCyl);
-            for (int r : behind) {
-                order.add(r);
-                path.add(r);
-            }
-        }
-
-        List<Integer> steps = new ArrayList<>();
-        int total = 0;
-        for (int i = 1; i < path.size(); i++) {
-            int d = Math.abs(path.get(i) - path.get(i - 1));
-            steps.add(d);
-            total += d;
-        }
-        double avg = (double) total / requests.size();
-        return new Result(order, path, steps, total, avg);
-    }
-
-    private static void validate(List<Integer> requests, int head, int diskSize) {
-        if (requests == null || requests.isEmpty())
-            throw new IllegalArgumentException("Request queue is empty.");
-        if (diskSize <= 0)
-            throw new IllegalArgumentException("Disk size must be greater than 0.");
-        if (head < 0 || head >= diskSize)
-            throw new IllegalArgumentException("Head must be between 0 and " + (diskSize - 1) + ".");
-        for (int r : requests)
-            if (r < 0 || r >= diskSize)
-                throw new IllegalArgumentException("Request " + r + " is outside 0.." + (diskSize - 1) + ".");
-    }
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
-        int diskSize = readNumber(input, "Enter disk size (default 200): ", 1, 100000);
-        List<Integer> requests = readRequests(input, diskSize);
-        int head = readNumber(input, "Enter initial head position: ", 0, diskSize - 1);
-        boolean goingUp = readDirection(input);
+        System.out.println("C-SCAN Disk Scheduling");
 
-        Result r = schedule(requests, head, diskSize, goingUp);
-        System.out.println("Seek sequence: " + r.serviceOrder);
-        System.out.println("Path:          " + r.path);
-        System.out.println("Movements:     " + r.stepMovements);
-        System.out.println("Total head movement= " + r.totalMovement);
-        System.out.println("Average seek distance= " + r.averageSeek);
-    }
-
-    private static List<Integer> readRequests(Scanner input, int diskSize) {
         while (true) {
-            System.out.print("Enter request queue (numbers separated by spaces or commas): ");
-            String text = input.nextLine().trim();
-            if (text.isEmpty()) {
-                System.out.println("Invalid input: request queue cannot be empty.");
-                continue;
-            }
-            List<Integer> list = new ArrayList<>();
-            boolean ok = true;
-            for (String token : text.split("[,\\s]+")) {
-                try {
-                    int v = Integer.parseInt(token);
-                    if (v < 0 || v >= diskSize) {
-                        System.out.println("Invalid input: " + v + " is outside 0.." + (diskSize - 1) + ".");
-                        ok = false;
-                        break;
-                    }
-                    list.add(v);
-                } catch (NumberFormatException e) {
-                    System.out.println("Invalid input: \"" + token + "\" is not a whole number.");
-                    ok = false;
-                    break;
-                }
-            }
-            if (ok) return list;
-        }
-    }
-
-    private static boolean readDirection(Scanner input) {
-        while (true) {
-            System.out.print("Enter direction (R = right, L = left): ");
-            String text = input.nextLine().trim().toUpperCase();
-            if (text.equals("R")) return true;
-            if (text.equals("L")) return false;
-            System.out.println("Invalid input: enter R or L.");
-        }
-    }
-
-    private static int readNumber(Scanner input, String message, int min, int max) {
-        while (true) {
-            System.out.print(message);
-            String text = input.nextLine().trim();
-            if (text.isEmpty()) {
-                System.out.println("Invalid input: value cannot be empty.");
-                continue;
-            }
-            int number;
             try {
-                number = Integer.parseInt(text);
+                System.out.print("Enter requests (separated by spaces): ");
+                String text = input.nextLine().trim();
+
+                if (text.isEmpty())
+                    throw new IllegalArgumentException("Enter at least one request.");
+
+                List<Integer> requests = new ArrayList<>();
+
+                for (String number : text.split("\\s+"))
+                    requests.add(Integer.parseInt(number));
+
+                System.out.print("Disk size (Enter for 200): ");
+                String size = input.nextLine().trim();
+                int diskSize = size.isEmpty() ? 200 : Integer.parseInt(size);
+
+                System.out.print("Initial head: ");
+                int head = Integer.parseInt(input.nextLine().trim());
+
+                System.out.print("Direction (LEFT or RIGHT): ");
+                String direction = input.nextLine().trim();
+
+                validateInput(requests, head, diskSize, direction);
+                List<Integer> path = scheduleCSCAN(requests, head, diskSize, direction);
+                printMovements(head, path, requests.size());
+
+                break;
+
             } catch (NumberFormatException e) {
-                System.out.println("Invalid input: please enter a whole number.");
-                continue;
-            }
-            if (number < 0) {
-                System.out.println("Invalid input: value cannot be negative.");
-            } else if (number < min || number > max) {
-                System.out.println("Invalid input: value must be from " + min + " to " + max + ".");
-            } else {
-                return number;
+                System.out.println("Please enter valid whole numbers. Try again.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage() + " Try again.");
             }
         }
+
+        input.close();
+    }
+
+    public static void validateInput(List<Integer> requests, int head,
+            int diskSize, String direction) {
+
+        if (diskSize <= 0)
+            throw new IllegalArgumentException("Disk size must be positive.");
+
+        if (head < 0 || head >= diskSize)
+            throw new IllegalArgumentException(
+                    "Head must be from 0 to " + (diskSize - 1) + ".");
+
+        if (requests.isEmpty())
+            throw new IllegalArgumentException("Enter at least one request.");
+
+        for (int request : requests) {
+            if (request < 0 || request >= diskSize)
+                throw new IllegalArgumentException(
+                        "Invalid request: " + request
+                        + ". Valid range: 0 to " + (diskSize - 1) + ".");
+        }
+
+        if (!direction.equalsIgnoreCase("LEFT")
+                && !direction.equalsIgnoreCase("RIGHT"))
+            throw new IllegalArgumentException(
+                    "Direction must be LEFT or RIGHT.");
+    }
+
+    public static List<Integer> scheduleCSCAN(List<Integer> requests,
+            int head, int diskSize, String direction) {
+
+        List<Integer> left = new ArrayList<>();
+        List<Integer> right = new ArrayList<>();
+        List<Integer> order = new ArrayList<>();
+
+        int last = diskSize - 1;
+
+        for (int request : requests) {
+            if (request < head)
+                left.add(request);
+            else if (request > head)
+                right.add(request);
+            else
+                order.add(request);
+        }
+
+        Collections.sort(left);
+        Collections.sort(right);
+
+        if (direction.equalsIgnoreCase("RIGHT")) {
+            order.addAll(right);
+
+            if (!left.isEmpty()) {
+                if (order.isEmpty() || order.get(order.size() - 1) != last)
+                    order.add(last);
+
+                order.add(0);
+                order.addAll(left);
+            } else if (!order.isEmpty()
+                    && order.get(order.size() - 1) != last) {
+                order.add(last);
+            }
+
+        } else {
+            Collections.reverse(left);
+            Collections.reverse(right);
+
+            order.addAll(left);
+
+            if (!right.isEmpty()) {
+                if (order.isEmpty() || order.get(order.size() - 1) != 0)
+                    order.add(0);
+
+                order.add(last);
+                order.addAll(right);
+            } else if (!order.isEmpty() && order.get(order.size() - 1) != 0) {
+                order.add(0);
+            }
+        }
+
+        return order;
+    }
+
+    public static void printMovements(int head, List<Integer> path,
+            int numberOfRequests) {
+
+        System.out.print("\nSeek Sequence:\n");
+
+        System.out.print(head);
+
+        for (int next : path) {
+            System.out.print(" -> " + next);
+        }
+        
+        System.out.print("\n\nHead Movements:\n\n");
+
+        System.out.printf("%-11s %-11s %-10s%n",
+                "From", "To", "Movement");
+
+        System.out.println("------------------------------------------");
+
+        long total = 0;
+
+        for (int next : path) {
+            int distance = Math.abs(next - head);
+
+            System.out.printf("%-11d %-11d %-10d%n",
+                    head, next, distance);
+
+            total += distance;
+            head = next;
+        }
+
+        System.out.println("------------------------------------------");
+
+        System.out.printf("%-25s: %d%n",
+                "Total Head Movement", total);
+
+        System.out.printf("%-25s: %.2f%n",
+                "Average Seek Distance",
+                (double) total / numberOfRequests);
     }
 }
