@@ -5,28 +5,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * C-SCAN (Circular SCAN) disk scheduling.
- * Owner: Christian Ryly R. Tuggay
- *
- * Conventions (project spec 4.3):
- *  - Cylinders run 0..N-1.
- *  - The head travels to the PHYSICAL end of the disk, then jumps to the opposite end.
- *  - The return jump is counted in total head movement and shown in the path.
- *  - Duplicate requests are served consecutively (zero movement).
- *  - Average seek distance = total head movement / number of requests.
- *
- * The algorithm (schedule) does no input or output, so a GUI can call it directly.
- */
+ //C-SCAN (Circular SCAN) disk scheduling.
+ // Owner: Christian Ryly R. Tuggay
+
 public class CScan_Algo {
 
-    /** Output of one C-SCAN run. */
+    // Output of one C-SCAN run. 
     public static class Result {
-        public final List<Integer> serviceOrder;  // requests in the order they are served
-        public final List<Integer> path;          // every head position, incl. start, disk end and jump
-        public final List<Integer> stepMovements; // |path[i] - path[i-1]| for each step
+        public final List<Integer> serviceOrder;  
+        public final List<Integer> path;          
+        public final List<Integer> stepMovements; 
         public final int totalMovement;
-        public final double averageSeek;          // totalMovement / number of requests
+        public final double averageSeek;          
 
         Result(List<Integer> serviceOrder, List<Integer> path,
                List<Integer> stepMovements, int totalMovement, double averageSeek) {
@@ -38,13 +28,7 @@ public class CScan_Algo {
         }
     }
 
-    /**
-     * @param requests cylinder requests (duplicates allowed)
-     * @param head     initial head position
-     * @param diskSize number of cylinders N (cylinders run 0..N-1)
-     * @param goingUp  initial direction (true = toward higher cylinders)
-     * @throws IllegalArgumentException if the input is invalid
-     */
+
     public static Result schedule(List<Integer> requests, int head, int diskSize, boolean goingRight) {
         validate(requests, head, diskSize);
 
@@ -52,7 +36,7 @@ public class CScan_Algo {
         List<Integer> sorted = new ArrayList<>(requests);
         Collections.sort(sorted);
 
-        // "ahead" = requests the head meets first; "behind" = served after the jump.
+       
         List<Integer> ahead = new ArrayList<>();
         List<Integer> behind = new ArrayList<>();
         if (goingRight) {
@@ -109,8 +93,6 @@ public class CScan_Algo {
             if (r < 0 || r >= diskSize)
                 throw new IllegalArgumentException("Request " + r + " is outside 0.." + (diskSize - 1) + ".");
     }
-
-    // ---------------- console test (same style as the other modules) ----------------
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
