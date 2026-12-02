@@ -2,7 +2,7 @@
  * SRTF screen - uses SRTF_Algo.schedule() for the logic
  * Owner: Marcus Diaz
  */
-package SRTF;
+package ALGO;
 
 import java.awt.*;
 import java.util.ArrayList;
