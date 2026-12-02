@@ -1,10 +1,6 @@
 package ALGO;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Scanner;
-
+import java.util.*;
  //C-SCAN (Circular SCAN) disk scheduling.
  // Owner: Christian Ryly R. Tuggay
 
