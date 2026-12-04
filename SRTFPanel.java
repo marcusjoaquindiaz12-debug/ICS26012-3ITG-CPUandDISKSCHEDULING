@@ -2,7 +2,7 @@
  * SRTF screen - uses SRTF_Algo.schedule() for the logic
  * Owner: Marcus Diaz
  */
-package ALGO;
+package SRTF;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -11,13 +11,25 @@ import javax.swing.table.DefaultTableModel;
 
 public class SRTFPanel extends JPanel {
 
-    // Colors
-    static final Color BG = new Color(0xFAF8F2);
-    static final Color LINE = new Color(0xECE6D6);
-    static final Color BLACK = new Color(0x1F1F1F);
-    static final Color GOLD = new Color(0xF5B800);
-    static final Color PALE = new Color(0xFFF1BF);
-    static final Color BROWN = new Color(0x7A5A00);
+    // Colors: plain gray look, colors only on the Gantt chart
+    static final Color BG = new Color(0xF4F4F4);
+    static final Color LINE = new Color(0xDDDDDD);
+    static final Color IDLE = new Color(0xE5E5E5);
+    static final Color[] PROCESS_COLORS = {
+        new Color(0x4E79A7), new Color(0xF28E2B), new Color(0x59A14F), new Color(0xE15759), new Color(0x76B7B2),
+        new Color(0xB07AA1), new Color(0x9C755F), new Color(0xEDC948), new Color(0xFF9DA7), new Color(0x86BCB6)
+    };
+
+    // P1 gets the 1st color, P2 the 2nd, and so on (repeats after 10)
+    static Color colorOf(String name) {
+        if (name.equals("Idle")) return IDLE;
+        int pid = Integer.parseInt(name.substring(1));
+        return PROCESS_COLORS[(pid - 1) % PROCESS_COLORS.length];
+    }
+
+    static String hex(Color c) {
+        return String.format("#%06X", c.getRGB() & 0xFFFFFF);
+    }
 
     // Sample data (Practice Problem 1)
     static final int[][] SAMPLE = { {0, 6}, {1, 3}, {2, 1}, {3, 4}, {3, 2}, {19, 3}, {20, 2} };
@@ -37,11 +49,11 @@ public class SRTFPanel extends JPanel {
 
         // Title
         JLabel title = new JLabel("<html><div style='padding:10px 18px'>"
-                + "<font size='6' color='white'><b>SRTF CPU Scheduling</b></font><br>"
-                + "<font color='#F5B800'>Shortest Remaining Time First (preemptive) &middot; Owner: Diaz, Marcus</font></div></html>");
+                + "<font size='6'><b>SRTF CPU Scheduling</b></font><br>"
+                + "<font color='#666666'>Shortest Remaining Time First (preemptive) &middot; Owner: Diaz, Marcus</font></div></html>");
         title.setOpaque(true);
-        title.setBackground(Color.BLACK);
-        title.setBorder(BorderFactory.createMatteBorder(0, 0, 4, 0, GOLD));
+        title.setBackground(Color.WHITE);
+        title.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, LINE));
         add(title, BorderLayout.NORTH);
 
         // Buttons
@@ -49,9 +61,7 @@ public class SRTFPanel extends JPanel {
         buttons.setOpaque(false);
         for (String name : new String[] {"Run SRTF", "Load Sample Data", "Add Process", "Remove Process", "Reset"}) {
             JButton b = new JButton(name);
-            b.setBackground(name.equals("Run SRTF") ? GOLD : PALE);
-            b.setForeground(name.equals("Run SRTF") ? Color.BLACK : BROWN);
-            b.setBorder(BorderFactory.createEmptyBorder(9, 20, 9, 20));
+            if (name.equals("Run SRTF")) b.setFont(b.getFont().deriveFont(Font.BOLD));
             b.addActionListener(e -> clicked(name));
             buttons.add(b);
         }
@@ -77,10 +87,10 @@ public class SRTFPanel extends JPanel {
         // Stat boxes
         JPanel stats = new JPanel(new GridLayout(1, 4, 14, 0));
         stats.setOpaque(false);
-        stats.add(stat(tat, GOLD));
-        stats.add(stat(wt, GOLD));
-        stats.add(stat(rt, Color.BLACK));
-        stats.add(stat(cpu, new Color(0x15803D)));
+        stats.add(stat(tat));
+        stats.add(stat(wt));
+        stats.add(stat(rt));
+        stats.add(stat(cpu));
 
         // Page layout: [input | gantt], stats, results
         JPanel row1 = new JPanel(new BorderLayout(14, 14));
@@ -112,12 +122,12 @@ public class SRTFPanel extends JPanel {
         return card;
     }
 
-    // Stat box with a colored line on the left
-    JLabel stat(JLabel label, Color color) {
+    // Plain white stat box
+    JLabel stat(JLabel label) {
         label.setOpaque(true);
         label.setBackground(Color.WHITE);
         label.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 4, 1, 1, color), BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+                BorderFactory.createLineBorder(LINE), BorderFactory.createEmptyBorder(8, 14, 8, 14)));
         return label;
     }
 
@@ -131,8 +141,6 @@ public class SRTFPanel extends JPanel {
         t.setRowHeight(26);
         t.setFillsViewportHeight(true);
         t.setGridColor(LINE);
-        t.setSelectionBackground(PALE);
-        t.getTableHeader().setBackground(GOLD);
         t.getTableHeader().setFont(t.getTableHeader().getFont().deriveFont(Font.BOLD));
         return new JScrollPane(t);
     }
@@ -195,7 +203,7 @@ public class SRTFPanel extends JPanel {
         for (int t = 0; t < timeline.size(); t++) {
             if (t > 0 && timeline.get(t).equals(timeline.get(t - 1))) continue;
             String name = timeline.get(t);
-            String colors = name.equals("Idle") ? "background:#FFF1BF; color:#7A5A00" : "background:#1F1F1F; color:#F5B800";
+            String colors = "background:" + hex(colorOf(name)) + "; color:" + (name.equals("Idle") ? "#555555" : "white");
             text += (t == 0 ? "" : " &rarr; ") + "<span style='" + colors + "'><b>&nbsp;" + name + "&nbsp;</b></span>";
         }
         order.setText("<html><b>Execution order</b><br><br>" + text + "</html>");
@@ -272,7 +280,7 @@ public class SRTFPanel extends JPanel {
                 String name = timeline.get(t);
                 boolean idle = name.equals("Idle");
 
-                g.setColor(idle ? PALE : BLACK);
+                g.setColor(colorOf(name));
                 g.fillRect(x + 1, top, x2 - x - 1, 40);
 
                 // name inside the block, or above it if the block is too narrow
@@ -280,7 +288,7 @@ public class SRTFPanel extends JPanel {
                 boolean fits = g.getFontMetrics().stringWidth(name) <= x2 - x - 2;
                 if (!fits) g.setFont(new Font("Segoe UI", Font.BOLD, 10));
                 int w = g.getFontMetrics().stringWidth(name);
-                g.setColor(fits ? (idle ? BROWN : GOLD) : BLACK);
+                g.setColor(fits ? (idle ? Color.DARK_GRAY : Color.WHITE) : Color.BLACK);
                 g.drawString(name, (x + x2 - w) / 2, fits ? top + 25 : top - 4);
             }
         }
