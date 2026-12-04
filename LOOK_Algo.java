@@ -1,6 +1,6 @@
 // LOOK Disk Scheduling
 // Owner: Ibañez, Katherine M.
-
+package LOOK;
 import java.util.*;
 
 public class LOOKLogic {
