@@ -1,11 +1,14 @@
-package ALGO;
+package SJF;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 
 //Shortest Job First (SJF)
 //Owner: Daniel Lewis V. Holganza
 
 public class SJF_Algo {
+
+    // Each process is one row: [0] PID, [1] AT, [2] BT, [3] CT, [4] TAT, [5] WT, [6] RT
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
@@ -24,38 +27,7 @@ public class SJF_Algo {
             processes[i][2] = readNumber(input, "P" + (i + 1) + ": ", 1, 999);
         }
 
-        boolean[] isFinished = new boolean[numberOfProcesses];
-        int currentTime = 0;
-        int finishedCount = 0;
-
-        while (finishedCount < numberOfProcesses) {
-            int shortestJob = -1;
-            for (int i = 0; i < numberOfProcesses; i++) {
-                if (isFinished[i] || processes[i][1] > currentTime) {
-                    continue;
-                }
-                if (shortestJob == -1
-                        || processes[i][2] < processes[shortestJob][2]
-                        || (processes[i][2] == processes[shortestJob][2]
-                            && processes[i][1] < processes[shortestJob][1])) {
-                    shortestJob = i;
-                }
-            }
-
-            if (shortestJob == -1) {
-                currentTime++;
-                continue;
-            }
-
-            int startTime = currentTime;
-            currentTime += processes[shortestJob][2];
-            processes[shortestJob][3] = currentTime;
-            processes[shortestJob][4] = processes[shortestJob][3] - processes[shortestJob][1];
-            processes[shortestJob][5] = processes[shortestJob][4] - processes[shortestJob][2];
-            processes[shortestJob][6] = startTime - processes[shortestJob][1];
-            isFinished[shortestJob] = true;
-            finishedCount++;
-        }
+        schedule(processes);
 
         int total_tat = 0;
         int total_wt = 0;
@@ -83,6 +55,50 @@ public class SJF_Algo {
         System.out.println("Average Response Time= " + avg_rt);
         System.out.println("CPU Utilization= " + cpuUtilization + "%");
         System.out.println("Throughput= " + throughput);
+    }
+
+    // SJF Scheduling: fills in CT, TAT, WT, RT of each process.
+    // Returns the timeline (who used the CPU at each time unit) for the Gantt chart.
+    public static ArrayList<String> schedule(int[][] processes) {
+        int numberOfProcesses = processes.length;
+        ArrayList<String> timeline = new ArrayList<>();
+        boolean[] isFinished = new boolean[numberOfProcesses];
+        int currentTime = 0;
+        int finishedCount = 0;
+
+        while (finishedCount < numberOfProcesses) {
+            int shortestJob = -1;
+            for (int i = 0; i < numberOfProcesses; i++) {
+                if (isFinished[i] || processes[i][1] > currentTime) {
+                    continue;
+                }
+                if (shortestJob == -1
+                        || processes[i][2] < processes[shortestJob][2]
+                        || (processes[i][2] == processes[shortestJob][2]
+                            && processes[i][1] < processes[shortestJob][1])) {
+                    shortestJob = i;
+                }
+            }
+
+            if (shortestJob == -1) {
+                timeline.add("Idle");
+                currentTime++;
+                continue;
+            }
+
+            int startTime = currentTime;
+            for (int t = 0; t < processes[shortestJob][2]; t++) {
+                timeline.add("P" + processes[shortestJob][0]);
+            }
+            currentTime += processes[shortestJob][2];
+            processes[shortestJob][3] = currentTime;
+            processes[shortestJob][4] = processes[shortestJob][3] - processes[shortestJob][1];
+            processes[shortestJob][5] = processes[shortestJob][4] - processes[shortestJob][2];
+            processes[shortestJob][6] = startTime - processes[shortestJob][1];
+            isFinished[shortestJob] = true;
+            finishedCount++;
+        }
+        return timeline;
     }
 
     public static int readNumber(Scanner input, String message, int min, int max) {
