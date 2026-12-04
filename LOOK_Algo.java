@@ -3,7 +3,7 @@
 package LOOK;
 import java.util.*;
 
-public class LOOKLogic {
+public class LOOK_Algo {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         System.out.println("LOOK Disk Scheduling");
