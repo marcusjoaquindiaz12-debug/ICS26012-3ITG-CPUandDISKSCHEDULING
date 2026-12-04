@@ -2,7 +2,7 @@
 // Shortest Remaining Time First (SRTF) - preemptive CPU scheduling
 // Owner: Marcus Diaz
 
-package ALGO;
+package SRTF;
 
 import java.util.ArrayList;
 import java.util.Scanner;
