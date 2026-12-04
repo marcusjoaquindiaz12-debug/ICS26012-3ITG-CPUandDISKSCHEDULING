@@ -1,11 +1,11 @@
 // C-SCAN Disk Scheduling
 // Owner: Tuggay, Christian Ryly R.
 
-package ALGO;
+package CSCAN;
 
 import java.util.*;
 
-public class CScan_Algo {
+public class CSCAN_Algo {
 
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
