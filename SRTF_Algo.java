@@ -1,7 +1,7 @@
-
-// Shortest Remaining Time First (SRTF) - preemptive CPU scheduling
-// Owner: Marcus Diaz
-
+/*
+ * Shortest Remaining Time First (SRTF) - preemptive CPU scheduling
+ * Owner: Marcus Diaz
+ */
 package SRTF;
 
 import java.util.ArrayList;
