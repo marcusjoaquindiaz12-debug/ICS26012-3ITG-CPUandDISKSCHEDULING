@@ -31,8 +31,8 @@ public class SJFPanel extends JPanel {
         return String.format("#%06X", c.getRGB() & 0xFFFFFF);
     }
 
-    // Sample data (Practice Problem 1)
-    static final int[][] SAMPLE = { {0, 6}, {1, 3}, {2, 1}, {3, 4}, {3, 2}, {19, 3}, {20, 2} };
+    // Sample data (group test problem, 10 processes)
+    static final int[][] SAMPLE = { {2, 4}, {3, 6}, {4, 2}, {5, 3}, {18, 5}, {19, 2}, {20, 1}, {21, 3}, {32, 4}, {33, 2} };
 
     DefaultTableModel input = new DefaultTableModel(new String[] {"PID", "Arrival Time", "Burst Time"}, 0) {
         public boolean isCellEditable(int row, int col) { return col != 0; }   // PID can't be edited
