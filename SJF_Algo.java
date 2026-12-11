@@ -27,7 +27,38 @@ public class SJF_Algo {
             processes[i][2] = readNumber(input, "P" + (i + 1) + ": ", 1, 999);
         }
 
-        schedule(processes);
+        boolean[] isFinished = new boolean[numberOfProcesses];
+        int currentTime = 0;
+        int finishedCount = 0;
+
+        while (finishedCount < numberOfProcesses) {
+            int shortestJob = -1;
+            for (int i = 0; i < numberOfProcesses; i++) {
+                if (isFinished[i] || processes[i][1] > currentTime) {
+                    continue;
+                }
+                if (shortestJob == -1
+                        || processes[i][2] < processes[shortestJob][2]
+                        || (processes[i][2] == processes[shortestJob][2]
+                            && processes[i][1] < processes[shortestJob][1])) {
+                    shortestJob = i;
+                }
+            }
+
+            if (shortestJob == -1) {
+                currentTime++;
+                continue;
+            }
+
+            int startTime = currentTime;
+            currentTime += processes[shortestJob][2];
+            processes[shortestJob][3] = currentTime;
+            processes[shortestJob][4] = processes[shortestJob][3] - processes[shortestJob][1];
+            processes[shortestJob][5] = processes[shortestJob][4] - processes[shortestJob][2];
+            processes[shortestJob][6] = startTime - processes[shortestJob][1];
+            isFinished[shortestJob] = true;
+            finishedCount++;
+        }
 
         int total_tat = 0;
         int total_wt = 0;
@@ -56,7 +87,6 @@ public class SJF_Algo {
         System.out.println("CPU Utilization= " + cpuUtilization + "%");
         System.out.println("Throughput= " + throughput);
     }
-
     // SJF Scheduling: fills in CT, TAT, WT, RT of each process.
     // Returns the timeline (who used the CPU at each time unit) for the Gantt chart.
     public static ArrayList<String> schedule(int[][] processes) {
@@ -98,6 +128,7 @@ public class SJF_Algo {
             isFinished[shortestJob] = true;
             finishedCount++;
         }
+
         return timeline;
     }
 
